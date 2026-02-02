@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Digital Clock App</title>
+    <style>
+         :root {
+            --bg: #f4f6f9;
+            --card: #ffffff;
+            --text: #222;
+        }
+        
+        body.dark {
+            --bg: #121212;
+            --card: #1f1f1f;
+            --text: #f5f5f5;
+        }
+        
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            transition: 0.3s;
+        }
+        
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 20px;
+        }
+        
+        h2 {
+            text-align: center;
+        }
+        
+        .card {
+            background: var(--card);
+            padding: 15px;
+            margin: 10px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        }
+        
+        button {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #4a6cf7;
+            color: white;
+        }
+        
+        input {
+            padding: 6px;
+            margin: 5px 0;
+        }
+        
+        .time {
+            font-size: 32px;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .toggle {
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <h2>⏰ Smart Digital Clock</h2>
+
+        <div class="toggle">
+            <button onclick="toggleTheme()">🌙 / ☀ Toggle Mode</button>
+        </div>
+
+        <div class="grid">
+
+            <!-- Digital Clock -->
+            <div class="card">
+                <h3>🕒 Digital Clock</h3>
+                <div id="clock" class="time"></div>
+            </div>
+
+            <!-- World Clock -->
+            <div class="card">
+                <h3>🌍 World Clock</h3>
+                <p>India: <span id="india"></span></p>
+                <p>USA: <span id="usa"></span></p>
+                <p>UK: <span id="uk"></span></p>
+                <p>Japan: <span id="japan"></span></p>
+            </div>
+
+            <!-- Alarm -->
+            <div class="card">
+                <h3>⏰ Alarm</h3>
+                <input type="time" id="alarmTime">
+                <button onclick="setAlarm()">Set Alarm</button>
+            </div>
+
+            <!-- Timer -->
+            <div class="card">
+                <h3>⏳ Timer (Seconds)</h3>
+                <input type="number" id="timerInput">
+                <button onclick="startTimer()">Start</button>
+                <p id="timerDisplay"></p>
+            </div>
+
+            <!-- Stopwatch -->
+            <div class="card">
+                <h3>⏱ Stopwatch</h3>
+                <p id="stopwatch">0</p>
+                <button onclick="startStopwatch()">Start</button>
+                <button onclick="stopStopwatch()">Stop</button>
+                <button onclick="resetStopwatch()">Reset</button>
+            </div>
+
+            <!-- Birthday Reminder -->
+            <div class="card">
+                <h3>🎂 Birthday / Event Reminder</h3>
+                <input type="date" id="eventDate">
+                <input type="text" id="eventName" placeholder="Name / Event">
+                <button onclick="setEvent()">Save</button>
+            </div>
+
+        </div>
+    </div>
+
+    <audio id="alarmSound" src="C:\Users\vartika\OneDrive\Desktop\HTML"></audio>
+    <audio id="birthdaySound" src="C:\Users\vartika\OneDrive\Desktop"></audio>
+
+    <script>
+        /* Digital Clock */
+        function updateClock() {
+            const now = new Date();
+            document.getElementById("clock").innerText =
+                now.toLocaleTimeString();
+        }
+        setInterval(updateClock, 1000);
+
+        /* World Clock */
+        function worldClock() {
+            document.getElementById("india").innerText =
+                new Date().toLocaleTimeString("en-IN", {
+                    timeZone: "Asia/Kolkata"
+                });
+            document.getElementById("usa").innerText =
+                new Date().toLocaleTimeString("en-US", {
+                    timeZone: "America/New_York"
+                });
+            document.getElementById("uk").innerText =
+                new Date().toLocaleTimeString("en-GB", {
+                    timeZone: "Europe/London"
+                });
+            document.getElementById("japan").innerText =
+                new Date().toLocaleTimeString("ja-JP", {
+                    timeZone: "Asia/Tokyo"
+                });
+        }
+        setInterval(worldClock, 1000);
+
+        /* Alarm */
+        let alarmTime = null;
+
+        function setAlarm() {
+            alarmTime = document.getElementById("alarmTime").value;
+            alert("Alarm Set!");
+        }
+        setInterval(() => {
+            if (!alarmTime) return;
+            const now = new Date().toTimeString().slice(0, 5);
+            if (now === alarmTime) {
+                document.getElementById("alarmSound").play();
+                alert("⏰ Alarm Ringing!");
+                alarmTime = null;
+            }
+        }, 1000);
+
+        /* Timer */
+        function startTimer() {
+            let time = document.getElementById("timerInput").value;
+            const display = document.getElementById("timerDisplay");
+            const interval = setInterval(() => {
+                display.innerText = time + " sec";
+                if (time <= 0) {
+                    clearInterval(interval);
+                    document.getElementById("alarmSound").play();
+                    alert("⏳ Timer Finished!");
+                }
+                time--;
+            }, 1000);
+        }
+
+        /* Stopwatch */
+        let sw = 0,
+            swInt;
+
+        function startStopwatch() {
+            swInt = setInterval(() => {
+                sw++;
+                document.getElementById("stopwatch").innerText = sw;
+            }, 1000);
+        }
+
+        function stopStopwatch() {
+            clearInterval(swInt);
+        }
+
+        function resetStopwatch() {
+            sw = 0;
+            document.getElementById("stopwatch").innerText = 0;
+        }
+
+        /* Birthday / Event */
+        function setEvent() {
+            const date = document.getElementById("eventDate").value;
+            const name = document.getElementById("eventName").value;
+            localStorage.setItem("eventDate", date);
+            localStorage.setItem("eventName", name);
+            alert("Event Saved!");
+        }
+        setInterval(() => {
+            const today = new Date().toISOString().slice(0, 10);
+            if (localStorage.getItem("eventDate") === today) {
+                document.getElementById("birthdaySound").play();
+                alert("🎉 Happy " + localStorage.getItem("eventName") + " 🎂");
+                localStorage.removeItem("eventDate");
+            }
+        }, 5000);
+
+        /* Theme */
+        function toggleTheme() {
+            document.body.classList.toggle("dark");
+        }
+    </script>
+</body>
+
+</html>
